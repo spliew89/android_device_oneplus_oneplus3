@@ -35,8 +35,6 @@
          BT is limited to max default of 5 connections. 192.168.44.1 to 192.168.48.1
          with 255.255.255.0
          P2P is 192.168.49.1 and 255.255.255.0
-         Wigig is 192.168.50.1 and 255.255.255.0
-         Wigig P2P is 192.168.51.1 and 255.255.255.0
     -->
     <string-array translatable="false" name="config_tether_dhcp_range">
         <item>192.168.42.2</item>
@@ -73,7 +71,6 @@
             Wifi interfaces.  If the device doesn't want to support tethering over Wifi this
             should be empty.  An example would be "softap.*" -->
     <string-array translatable="false" name="config_tether_wifi_regexs">
-        <item>"wigig0"</item>
         <item>"wlan0"</item>
     </string-array>
 </resources>
