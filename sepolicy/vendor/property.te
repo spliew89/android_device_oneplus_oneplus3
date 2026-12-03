@@ -1,1 +1,4 @@
-vendor_internal_prop(thermal_prop);
+vendor_internal_prop(diag_prop)
+vendor_internal_prop(post_boot_prop)
+vendor_internal_prop(thermal_prop)
+vendor_internal_prop(vendor_qdma_prop)

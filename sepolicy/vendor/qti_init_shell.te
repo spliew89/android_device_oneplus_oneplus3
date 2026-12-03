@@ -1,0 +1,10 @@
+# Allow execution of vendor toolbox/awk binary
+allow qti_init_shell vendor_file:file rx_file_perms;
+
+# Allow tuning block device read ahead in post-boot script
+allow qti_init_shell sysfs:file w_file_perms;
+
+allow qti_init_shell { proc_dirty proc_dirty_ratio proc_page_cluster }:file rw_file_perms;
+
+# Allow reading default properties
+get_prop(qti_init_shell, default_prop)

@@ -1,2 +1,3 @@
 # qcril.so needs access to /vendor/radio/qcril_database/qcril.db
-allow rild vendor_file:file ioctl;
+# allow rild vendor_file:file ioctl;
+allow rild default_android_vndservice:service_manager find;
