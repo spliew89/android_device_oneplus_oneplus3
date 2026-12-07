@@ -24,6 +24,16 @@ if [ ! -f "${HELPER}" ]; then
 fi
 source "${HELPER}"
 
+function vendor_imports() {
+    cat <<EOF >>"$1"
+        "device/oneplus/oneplus3",
+        "hardware/oneplus",
+        "hardware/qcom-caf/msm8996",
+        "hardware/qcom-caf/wlan",
+        "vendor/qcom/opensource/dataservices",
+EOF
+}
+
 # Initialize the helper
 setup_vendor "${DEVICE}" "${VENDOR}" "${ANDROID_ROOT}"
 
