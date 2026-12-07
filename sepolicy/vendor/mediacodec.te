@@ -1,0 +1,3 @@
+allow mediacodec default_android_vndservice:service_manager find;
+
+get_prop(mediacodec, default_prop)
