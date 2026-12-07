@@ -164,21 +164,11 @@ TARGET_VENDOR_PROP += $(PLATFORM_PATH)/vendor.prop
 include device/qcom/sepolicy-legacy-um/SEPolicy.mk
 
 BOARD_VENDOR_SEPOLICY_DIRS += $(PLATFORM_PATH)/sepolicy/vendor
+PRODUCT_PRIVATE_SEPOLICY_DIRS += $(PLATFORM_PATH)/sepolicy/private
+SELINUX_IGNORE_NEVERALLOWS := true
 
-# Shims
-TARGET_LD_SHIM_LIBS := \
-    /system/product/lib64/libdpmframework.so|libcutils_shim.so
-
-# Thermal
-USE_DEVICE_SPECIFIC_THERMAL := true
-
-# Treble
-PRODUCT_FULL_TREBLE_OVERRIDE := true
-PRODUCT_VENDOR_MOVE_ENABLED := true
-#BOARD_VNDK_VERSION := current
-
-# Vr
-USE_DEVICE_SPECIFIC_VR := true
+# Verified Boot
+BOARD_AVB_ENABLE := false
 
 # Wifi
 BOARD_WLAN_DEVICE := qcwcn
