@@ -154,7 +154,8 @@ PRODUCT_COPY_FILES += \
 
 # ANT+
 PRODUCT_PACKAGES += \
-    AntHalService
+    AntHalService \
+    libnativehelper_shim
 
 # Bluetooth
 PRODUCT_PACKAGES += \
