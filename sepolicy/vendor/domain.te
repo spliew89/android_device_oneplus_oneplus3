@@ -1,2 +1,4 @@
+allow domain same_process_hal_file:file r_file_perms;
+
 # Silence /dev/stune logspam
 dontaudit domain device:file w_file_perms;
