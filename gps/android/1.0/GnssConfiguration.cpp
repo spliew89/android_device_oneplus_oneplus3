@@ -23,12 +23,15 @@
 #include <log_util.h>
 #include "Gnss.h"
 #include "GnssConfiguration.h"
+#include <android/hardware/gnss/1.0/types.h>
 
 namespace android {
 namespace hardware {
 namespace gnss {
 namespace V1_0 {
 namespace implementation {
+
+using ::android::hardware::gnss::V1_0::GnssConstellationType;
 
 GnssConfiguration::GnssConfiguration(Gnss* gnss) : mGnss(gnss) {
 }
