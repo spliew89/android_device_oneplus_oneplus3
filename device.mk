@@ -234,15 +234,18 @@ PRODUCT_COPY_FILES += \
 
 # Healthd
 PRODUCT_PACKAGES += \
-    android.hardware.health@2.1-impl \
-    android.hardware.health@2.1-impl.recovery \
-    android.hardware.health@2.1-service
+    android.hardware.health-service.qti \
+    android.hardware.health-service.qti_recovery
 
 # HIDL
 PRODUCT_ENFORCE_VINTF_MANIFEST_OVERRIDE := true
 
 PRODUCT_PACKAGES += \
+    android.hidl.allocator@1.0 \
     android.hidl.base@1.0 \
+    android.hidl.memory@1.0 \
+    libhidlbase-v32 \
+    libhidlmemory.vendor \
     libhidltransport \
     libhwbinder
 
