@@ -27,9 +27,6 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
-#
-# start ril-daemon only for targets on which radio is present
-#
 baseband=`getprop ro.baseband`
 sgltecsfb=`getprop persist.vendor.radio.sglte_csfb`
 datamode=`getprop persist.vendor.data.mode`
@@ -38,14 +35,12 @@ qcrild_status=true
 case "$baseband" in
     "apq" | "sda" | "qcs" )
     setprop ro.vendor.radio.noril yes
-    stop vendor.ril-daemon
     stop vendor.qcrild
 esac
 
 case "$baseband" in
     "msm" | "csfb" | "svlte2a" | "mdm" | "mdm2" | "sglte" | "sglte2" | "dsda2" | "unknown" | "dsda3" | "sdm" | "sdx" | "sm6")
 
-    # For older modem packages launch ril-daemon.
     if [ -f /vendor/firmware_mnt/verinfo/ver_info.txt ]; then
         modem=`cat /vendor/firmware_mnt/verinfo/ver_info.txt |
                 sed -n 's/^[^:]*modem[^:]*:[[:blank:]]*//p' |
@@ -85,11 +80,7 @@ case "$baseband" in
     if [ "$qcrild_status" = "true" ]; then
         # Make sure both rild, qcrild are not running at same time.
         # This is possible with vanilla aosp system image.
-        stop vendor.ril-daemon
-
         start vendor.qcrild
-    else
-        start vendor.ril-daemon
     fi
 
     case "$baseband" in
@@ -110,16 +101,11 @@ case "$baseband" in
     if [ "$multisim" = "dsds" ] || [ "$multisim" = "dsda" ]; then
         if [ "$qcrild_status" = "true" ]; then
           start vendor.qcrild2
-        else
-          start vendor.ril-daemon2
         fi
     elif [ "$multisim" = "tsts" ]; then
         if [ "$qcrild_status" = "true" ]; then
           start vendor.qcrild2
           start vendor.qcrild3
-        else
-          start vendor.ril-daemon2
-          start vendor.ril-daemon3
         fi
     fi
 

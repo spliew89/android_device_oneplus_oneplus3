@@ -78,7 +78,7 @@ function configure_sku_parameters() {
 reg_val=`cat /sys/devices/platform/soc/780130.qfprom/qfprom0/nvmem | od -An -t d4`
 feature_id=$(((reg_val >> 20) & 0xFF))
 log -t BOOT -p i "feature id '$feature_id'"
-if [ $feature_id == 6 ]; then
+if [ "$feature_id" == 6 ]; then
 	echo " SKU Configured : SA6145"
 	echo 748800 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
 	echo 748800 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq
@@ -103,7 +103,7 @@ if [ $feature_id == 6 ]; then
 	echo 3 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel
 	echo {class:ddr, res:fixed, val: 1016} > /sys/kernel/debug/aop_send_message
 	setprop vendor.sku_identified 1
-elif [ $feature_id == 5 ]; then
+elif [ "$feature_id" == 5 ]; then
 	echo "SKU Configured : SA6150"
 	echo 748800 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
 	echo 748800 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq
@@ -128,7 +128,7 @@ elif [ $feature_id == 5 ]; then
 	echo 2 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel
 	echo {class:ddr, res:fixed, val: 1333} > /sys/kernel/debug/aop_send_message
 	setprop vendor.sku_identified 1
-elif [ $feature_id == 4 || $feature_id == 3 ]; then
+elif [ "$feature_id" == 4 ] || [ "$feature_id" == 3 ]; then
 	echo "SKU Configured : SA6155"
 	echo 748800 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
 	echo 748800 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq
@@ -154,7 +154,7 @@ elif [ $feature_id == 4 || $feature_id == 3 ]; then
 	echo {class:ddr, res:fixed, val: 1555} > /sys/kernel/debug/aop_send_message
 	setprop vendor.sku_identified 1
 else
-	echo "unknown feature_id value" $feature_id
+	echo "unknown feature_id value" "$feature_id"
 	echo 748800 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
 	echo 748800 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq
 	echo 748800 > /sys/devices/system/cpu/cpu2/cpufreq/scaling_min_freq
@@ -331,79 +331,23 @@ function 8937_sched_dcvs_hmp()
 }
 target=`getprop ro.board.platform`
 
-function configure_zram_parameters() {
-    MemTotalStr=`cat /proc/meminfo | grep MemTotal`
-    MemTotal=${MemTotalStr:16:8}
-
-    low_ram=`getprop ro.config.low_ram`
-
-    # Zram disk - 75% for Go devices.
-    # For 512MB Go device, size = 384MB, set same for Non-Go.
-    # For 1GB Go device, size = 768MB, set same for Non-Go.
-    # For 2GB Go device, size = 1536MB, set same for Non-Go.
-    # For >2GB Non-Go devices, size = 50% of RAM size. Limit the size to 4GB.
-    # And enable lz4 zram compression for Go targets.
-
-    let RamSizeGB="( $MemTotal / 1048576 ) + 1"
-    diskSizeUnit=M
-    if [ $RamSizeGB -le 2 ]; then
-        let zRamSizeMB="( $RamSizeGB * 1024 ) * 3 / 4"
-    else
-        let zRamSizeMB="( $RamSizeGB * 1024 ) / 2"
-    fi
-
-    # use MB avoid 32 bit overflow
-    if [ $zRamSizeMB -gt 4096 ]; then
-        let zRamSizeMB=4096
-    fi
-
-    if [ "$low_ram" == "true" ]; then
-        echo lz4 > /sys/block/zram0/comp_algorithm
-    fi
-
-    if [ -f /sys/block/zram0/disksize ]; then
-        if [ -f /sys/block/zram0/use_dedup ]; then
-            echo 1 > /sys/block/zram0/use_dedup
-        fi
-        echo "$zRamSizeMB""$diskSizeUnit" > /sys/block/zram0/disksize
-
-        # ZRAM may use more memory than it saves if SLAB_STORE_USER
-        # debug option is enabled.
-        if [ -e /sys/kernel/slab/zs_handle ]; then
-            echo 0 > /sys/kernel/slab/zs_handle/store_user
-        fi
-        if [ -e /sys/kernel/slab/zspage ]; then
-            echo 0 > /sys/kernel/slab/zspage/store_user
-        fi
-
-        mkswap /dev/block/zram0
-        swapon /dev/block/zram0 -p 32758
-    fi
-}
-
 function configure_read_ahead_kb_values() {
-    MemTotalStr=`cat /proc/meminfo | grep MemTotal`
-    MemTotal=${MemTotalStr:16:8}
-
-    # Set 128 for <= 3GB &
-    # set 512 for >= 4GB targets.
-    if [ $MemTotal -le 3145728 ]; then
-        echo 128 > /sys/block/mmcblk0/bdi/read_ahead_kb
-        echo 128 > /sys/block/mmcblk0/queue/read_ahead_kb
-        echo 128 > /sys/block/mmcblk0rpmb/bdi/read_ahead_kb
-        echo 128 > /sys/block/mmcblk0rpmb/queue/read_ahead_kb
-        echo 128 > /sys/block/dm-0/queue/read_ahead_kb
-        echo 128 > /sys/block/dm-1/queue/read_ahead_kb
-        echo 128 > /sys/block/dm-2/queue/read_ahead_kb
-    else
-        echo 512 > /sys/block/mmcblk0/bdi/read_ahead_kb
-        echo 512 > /sys/block/mmcblk0/queue/read_ahead_kb
-        echo 512 > /sys/block/mmcblk0rpmb/bdi/read_ahead_kb
-        echo 512 > /sys/block/mmcblk0rpmb/queue/read_ahead_kb
-        echo 512 > /sys/block/dm-0/queue/read_ahead_kb
-        echo 512 > /sys/block/dm-1/queue/read_ahead_kb
-        echo 512 > /sys/block/dm-2/queue/read_ahead_kb
-    fi
+    # Harmonized 128KB read-ahead for fast random I/O and low page cache thrashing
+    for block in /sys/block/dm-* /sys/block/sd* /sys/block/mmcblk*
+    do
+        if [ -d "$block/queue" ]; then
+            echo 128 > "$block/queue/read_ahead_kb"
+            echo 128 > "$block/queue/nr_requests"
+            echo 0 > "$block/queue/iostats"
+            echo 0 > "$block/queue/add_random"
+            if [ -f "$block/queue/scheduler" ]; then
+                echo noop > "$block/queue/scheduler" 2>/dev/null
+            fi
+        fi
+        if [ -d "$block/bdi" ]; then
+            echo 128 > "$block/bdi/read_ahead_kb"
+        fi
+    done
 }
 
 function disable_core_ctl() {
@@ -415,8 +359,10 @@ function disable_core_ctl() {
 }
 
 function enable_swap() {
-    MemTotalStr=`cat /proc/meminfo | grep MemTotal`
-    MemTotal=${MemTotalStr:16:8}
+    MemTotal=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+    if [ -z "$MemTotal" ]; then
+        return 1
+    fi
 
     SWAP_ENABLE_THRESHOLD=1048576
     swap_enable=`getprop ro.vendor.qti.config.swap`
@@ -460,8 +406,7 @@ ProductName=`getprop ro.product.name`
 low_ram=`getprop ro.config.low_ram`
 
 if [ "$ProductName" == "msmnile" ] || [ "$ProductName" == "kona" ] || [ "$ProductName" == "sdmshrike_au" ]; then
-      # Enable ZRAM
-      configure_zram_parameters
+      # ZRAM is enabled and sized by fstab.
       configure_read_ahead_kb_values
       echo 0 > /proc/sys/vm/page-cluster
       echo 100 > /proc/sys/vm/swappiness
@@ -518,8 +463,10 @@ else
         echo 53059 > /sys/module/lowmemorykiller/parameters/vmpressure_file_min
         fi
 
-        # Enable adaptive LMK for all targets &
-        # use Google default LMK series for all 64-bit targets >=2GB.
+        # Disable kernel lowmemorykiller to allow userspace LMKD (vmpressure) full control
+        if [ -f /sys/module/lowmemorykiller/parameters/enable_lmk ]; then
+            echo 0 > /sys/module/lowmemorykiller/parameters/enable_lmk
+        fi
         echo 0 > /sys/module/lowmemorykiller/parameters/enable_adaptive_lmk
 
         # Enable oom_reaper
@@ -553,16 +500,17 @@ else
         esac
     fi
 
-    # Set allocstall_threshold to 0 for all targets.
+    # Set allocstall_threshold to 20ms to prevent premature vmpressure spikes.
     # Set swappiness to 100 for all targets
-    echo 0 > /sys/module/vmpressure/parameters/allocstall_threshold
+    if [ -f /sys/module/vmpressure/parameters/allocstall_threshold ]; then
+        echo 20 > /sys/module/vmpressure/parameters/allocstall_threshold
+    fi
     echo 100 > /proc/sys/vm/swappiness
 
-    # Disable wsf for all targets beacause we are using efk.
-    # wsf Range : 1..1000 So set to bare minimum value 1.
-    echo 1 > /proc/sys/vm/watermark_scale_factor
+    # Watermark scale factor: set to 30 for smooth kswapd wakeups under vmpressure
+    echo 30 > /proc/sys/vm/watermark_scale_factor
 
-    configure_zram_parameters
+    echo 0 > /proc/sys/vm/page-cluster
 
     configure_read_ahead_kb_values
 
@@ -572,8 +520,10 @@ fi
 
 function enable_memory_features()
 {
-    MemTotalStr=`cat /proc/meminfo | grep MemTotal`
-    MemTotal=${MemTotalStr:16:8}
+    MemTotal=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+    if [ -z "$MemTotal" ]; then
+        return 1
+    fi
 
     if [ $MemTotal -le 2097152 ]; then
         #Enable B service adj transition for 2GB or less memory
@@ -1738,7 +1688,7 @@ case "$target" in
                 case "$soc_id" in
                         "277" | "278")
                         # Start energy-awareness for 8976
-                        start energy-awareness
+                        start vendor.energy-awareness
                 ;;
                 esac
 
@@ -4251,12 +4201,12 @@ case "$target" in
         echo "interactive" > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
         echo 1 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/use_sched_load
         echo 1 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/use_migration_notif
-        echo 19000 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/above_hispeed_delay
-        echo 90 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/go_hispeed_load
+        echo 30000 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/above_hispeed_delay
+        echo 95 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/go_hispeed_load
         echo 20000 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/timer_rate
         echo 960000 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/hispeed_freq
         echo 1 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/io_is_busy
-        echo 80 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/target_loads
+        echo 85 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/target_loads
         echo 19000 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/min_sample_time
         echo 79000 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/max_freq_hysteresis
         echo 300000 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
@@ -4268,11 +4218,11 @@ case "$target" in
         echo 1 > /sys/devices/system/cpu/cpu2/cpufreq/interactive/use_sched_load
         echo 1 > /sys/devices/system/cpu/cpu2/cpufreq/interactive/use_migration_notif
         echo "19000 1400000:39000 1700000:39000 2100000:79000" > /sys/devices/system/cpu/cpu2/cpufreq/interactive/above_hispeed_delay
-        echo 90 > /sys/devices/system/cpu/cpu2/cpufreq/interactive/go_hispeed_load
+        echo 95 > /sys/devices/system/cpu/cpu2/cpufreq/interactive/go_hispeed_load
         echo 20000 > /sys/devices/system/cpu/cpu2/cpufreq/interactive/timer_rate
         echo 1248000 > /sys/devices/system/cpu/cpu2/cpufreq/interactive/hispeed_freq
         echo 1 > /sys/devices/system/cpu/cpu2/cpufreq/interactive/io_is_busy
-        echo "85 1500000:90 1800000:95 2100000:99" > /sys/devices/system/cpu/cpu2/cpufreq/interactive/target_loads
+        echo "85 1400000:90 1800000:95" > /sys/devices/system/cpu/cpu2/cpufreq/interactive/target_loads
         echo 19000 > /sys/devices/system/cpu/cpu2/cpufreq/interactive/min_sample_time
         echo 39000 > /sys/devices/system/cpu/cpu2/cpufreq/interactive/max_freq_hysteresis
         echo 300000 > /sys/devices/system/cpu/cpu2/cpufreq/scaling_min_freq
@@ -4280,13 +4230,14 @@ case "$target" in
         # re-enable thermal hotplug
         echo 1 > /sys/module/msm_thermal/core_control/enabled
         # input boost configuration
-        echo "0:1324800 2:1324800" > /sys/module/cpu_boost/parameters/input_boost_freq
-        echo 40 > /sys/module/cpu_boost/parameters/input_boost_ms
+        # Big: 806 MHz, Little: 960 MHz harmonized with powerhint INTERACTION
+        echo "0:960000 2:806400" > /sys/module/cpu_boost/parameters/input_boost_freq
+        echo 64 > /sys/module/cpu_boost/parameters/input_boost_ms
         # Setting b.L scheduler parameters
         echo 0 > /proc/sys/kernel/sched_boost
         echo 1 > /proc/sys/kernel/sched_migration_fixup
-        echo 95 > /proc/sys/kernel/sched_downmigrate
-        echo 90 > /proc/sys/kernel/sched_upmigrate
+        echo 85 > /proc/sys/kernel/sched_downmigrate
+        echo 95 > /proc/sys/kernel/sched_upmigrate
         echo 400000 > /proc/sys/kernel/sched_freq_inc_notify
         echo 400000 > /proc/sys/kernel/sched_freq_dec_notify
         echo 3 > /proc/sys/kernel/sched_spill_nr_run
@@ -4336,11 +4287,13 @@ case "$target" in
 		# This will enable C4, D4, D3, E4 and M3 LPMs
 		echo N > /sys/module/lpm_levels/parameters/sleep_disabled
 	fi
-	echo N > /sys/module/lpm_levels/parameters/sleep_disabled
-        # Starting io prefetcher service
-        start iop
 
-        # Set Memory parameters
+        # VM optimizations for dirty page writeback
+        echo 5 > /proc/sys/vm/dirty_background_ratio
+        echo 10 > /proc/sys/vm/dirty_ratio
+        echo 500 > /proc/sys/vm/dirty_expire_centisecs
+
+        # Set Memory parameters (handles swappiness, zRAM, page-cluster, and 128KB read_ahead)
         configure_memory_parameters
     ;;
 esac
@@ -4910,13 +4863,13 @@ case "$target" in
         echo 1171200 > /sys/devices/system/cpu/cpu7/cpufreq/scaling_min_freq
         #setting min gpu freq to 392  MHz
         echo 4 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel
-        if [ $feature_id == 0 ]; then
+        if [ "$feature_id" == 0 ]; then
                 echo "feature_id is 0 for SA8185P"
 
                 #setting max gpu freq to 530 MHz
                 echo 3 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel
                 echo {class:ddr, res:fixed, val: 1804} > /sys/kernel/debug/aop_send_message
-        elif [ $feature_id == 1 ]; then
+        elif [ "$feature_id" == 1 ]; then
                 echo "feature_id is 1 for SA8195P"
 
                 #setting max gpu freq to 670 MHz
@@ -5522,7 +5475,7 @@ case "$product" in
 	reg_val=`cat /sys/devices/platform/soc/780130.qfprom/qfprom0/nvmem | od -An -t d4`
 	feature_id=$(((reg_val >> 20) & 0xFF))
 
-	if [ $feature_id == 0 ]; then
+	if [ "$feature_id" == 0 ]; then
 		echo "feature_id is 0 for SA8155"
 		echo 1036800 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
 		echo 1036800 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq
@@ -5542,7 +5495,7 @@ case "$product" in
 		echo 2419200 > /sys/devices/system/cpu/cpu7/cpufreq/scaling_max_freq
                 echo 4 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel
                 echo 0 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel
-	elif [ $feature_id == 1 ]; then
+	elif [ "$feature_id" == 1 ]; then
 		echo "feature_id is 1 for SA8150"
 		echo 1036800 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
 		echo 1036800 > /sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq
@@ -5563,7 +5516,7 @@ case "$product" in
                 echo 4 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel
                 echo 3 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel
 	else
-		echo "unknown feature_id value" $feature_id
+		echo "unknown feature_id value" "$feature_id"
 	fi
 	;;
 	*)
