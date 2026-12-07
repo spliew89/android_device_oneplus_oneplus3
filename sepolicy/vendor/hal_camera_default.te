@@ -2,3 +2,10 @@ typeattribute hal_camera_default data_between_core_and_vendor_violators;
 
 allow hal_camera_default camera_data_file:dir search;
 allow hal_camera_default camera_data_file:sock_file write;
+allow hal_camera_default default_android_vndservice:service_manager find;
+
+get_prop(hal_camera_default, bootanim_system_prop)
+get_prop(hal_camera_default, camera_config_prop)
+get_prop(hal_camera_default, default_prop)
+get_prop(hal_camera_default, persist_debug_prop)
+get_prop(hal_camera_default, system_prop)
