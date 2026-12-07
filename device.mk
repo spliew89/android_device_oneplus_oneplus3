@@ -300,16 +300,14 @@ PRODUCT_COPY_FILES += \
 # Net
 PRODUCT_PACKAGES += \
     android.system.net.netd@1.0 \
-    libandroid_net \
-    netutils-wrapper-1.0
+    android.system.net.netd@1.1 \
+    libandroid_net
 
 # NFC
 PRODUCT_PACKAGES += \
-    NfcNci \
-    libp61-jcop-kit \
-    Tag \
-    android.hardware.nfc_snxxx@1.2-service \
-    com.android.nfc_extras
+    android.hardware.nfc@1.1-service \
+    com.android.nfc_extras \
+    Tag
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/nfc/libnfc-mtp_default.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nxp.conf \
