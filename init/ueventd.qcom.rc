@@ -391,3 +391,4 @@ firmware_directories /vendor/firmware_mnt/image/
 
 # charger
 /sys/class/power_supply/battery charging_enabled    0660    system  system
+/sys/class/power_supply/battery battery_charging_enabled    0660    system  system
